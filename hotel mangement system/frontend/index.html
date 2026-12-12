@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GrandStay HMS — Hotel Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">GS</div>
+        <div>
+          <h1>GrandStay</h1>
+          <span>Hotel Management</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-item" data-tab="bookings">Room Bookings</button>
+        <button class="nav-item" data-tab="rooms">Rooms &amp; Rates</button>
+        <button class="nav-item" data-tab="customers">Clients (Ind / Corp)</button>
+        <button class="nav-item" data-tab="billing">Billing &amp; Auto-Rent</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="status-dot"></div>
+        <span>Backend Connected</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h2 id="page-title">Dashboard</h2>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="quick-book-btn">+ New Booking</button>
+        </div>
+      </header>
+
+      <!-- Dashboard Tab -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="stats-grid" id="dashboard-stats"></div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Recent Bookings &amp; Automated Rent</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice</th>
+                  <th>Guest / Client</th>
+                  <th>Type</th>
+                  <th>Room</th>
+                  <th>Dates</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-recent-bookings"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bookings Tab -->
+      <section id="tab-bookings" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3>Create Room Booking</h3></div>
+            <form id="booking-form" class="form">
+              <label>Customer
+                <select id="book-customer" required></select>
+              </label>
+              <label>Available Room
+                <select id="book-room" required></select>
+              </label>
+              <div class="form-row">
+                <label>Check-In
+                  <input type="date" id="book-checkin" required />
+                </label>
+                <label>Check-Out
+                  <input type="date" id="book-checkout" required />
+                </label>
+              </div>
+              <label>Extra Charges ($)
+                <input type="number" id="book-extra" value="0" min="0" step="0.01" />
+              </label>
+              <label>Notes
+                <input type="text" id="book-notes" placeholder="Optional preferences or corporate PO..." />
+              </label>
+              <div class="rent-preview" id="rent-preview">
+                Select a room, client, and dates to preview automated rent.
+              </div>
+              <button type="submit" class="btn btn-primary">Confirm Booking &amp; Generate Invoice</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Active &amp; Past Bookings</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Room</th>
+                    <th>Client</th>
+                    <th>Nights</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="bookings-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rooms Tab -->
+      <section id="tab-rooms" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3>Add New Room</h3></div>
+            <form id="room-form" class="form">
+              <div class="form-row">
+                <label>Room Number
+                  <input type="text" id="room-number" placeholder="e.g. 401" required />
+                </label>
+                <label>Floor
+                  <input type="number" id="room-floor" value="1" min="1" required />
+                </label>
+              </div>
+              <div class="form-row">
+                <label>Room Type
+                  <select id="room-type">
+                    <option value="Single">Single</option>
+                    <option value="Double">Double</option>
+                    <option value="Deluxe">Deluxe</option>
+                    <option value="Suite">Suite</option>
+                  </select>
+                </label>
+                <label>Base Rate ($ / night)
+                  <input type="number" id="room-rate" value="120" min="1" step="0.01" required />
+                </label>
+              </div>
+              <label>Amenities
+                <input type="text" id="room-amenities" placeholder="Wi-Fi, AC, Smart TV, Balcony" />
+              </label>
+              <button type="submit" class="btn btn-primary">Add Room</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Room Inventory</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Room</th>
+                    <th>Type</th>
+                    <th>Floor</th>
+                    <th>Rate/Night</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="rooms-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customers Tab -->
+      <section id="tab-customers" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3>Register Client</h3></div>
+            <form id="customer-form" class="form">
+              <label>Client Type
+                <select id="cust-type">
+                  <option value="Individual">Individual</option>
+                  <option value="Corporate">Corporate</option>
+                </select>
+              </label>
+              <label>Full Name / Contact Person
+                <input type="text" id="cust-name" required />
+              </label>
+              <div class="form-row">
+                <label>Email
+                  <input type="email" id="cust-email" required />
+                </label>
+                <label>Phone
+                  <input type="text" id="cust-phone" required />
+                </label>
+              </div>
+              <div id="corporate-fields" class="hidden">
+                <label>Company Name
+                  <input type="text" id="cust-company" placeholder="e.g. Acme Corp" />
+                </label>
+                <div class="form-row">
+                  <label>Tax ID / GSTIN
+                    <input type="text" id="cust-taxid" placeholder="Optional" />
+                  </label>
+                  <label>Corporate Discount (%)
+                    <input type="number" id="cust-discount" value="15" min="0" max="50" step="0.5" />
+                  </label>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Client</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Client Directory</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Company</th>
+                    <th>Discount</th>
+                    <th>Contact</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Billing Tab -->
+      <section id="tab-billing" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Automated Rent &amp; Invoices</h3>
+            <span class="subtitle">Individual (Per-Stay + 12% Tax) &bull; Corporate (Auto-Discount + Monthly Cycle)</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>Client</th>
+                  <th>Cycle</th>
+                  <th>Room / Nights</th>
+                  <th>Base Rent</th>
+                  <th>Discount</th>
+                  <th>Tax (12%)</th>
+                  <th>Extras</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="billing-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
